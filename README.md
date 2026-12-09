@@ -2,6 +2,15 @@
 
 Keeps the macOS 27.3 "System & App Protection Override in use" indicator off your menu bar.
 
+## Before you use it
+
+The indicator is a macOS privacy warning: it shows when an app can see or control other
+apps. IndicatorSweeper hides that warning, so only use it when you trust every app that
+has System & App Protection Override or Accessibility access.
+
+This is an unofficial tool, provided as is. It isn't made by or affiliated with Apple, and
+a future macOS update may stop it working.
+
 ## Why
 
 macOS 27.3 shows a menu bar indicator whenever an app uses Accessibility or
@@ -70,4 +79,4 @@ macOS 27.3 or later (built for macOS 14+), Apple Silicon or Intel.
 
 ## License
 
-MIT
+MIT. macOS is a trademark of Apple Inc.
