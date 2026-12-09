@@ -40,7 +40,8 @@ r/MacOSBeta 27.3 RC thread (the first one found by u/JBMLHHT for the previous be
 - Drags the indicator off once at launch, once after each wake or unlock, and once when
   the indicator's agent restarts. Anything within a minute of the last drag is skipped.
 - Hides the pointer during the drag, which takes about a quarter of a second, then puts
-  it back. The poof macOS draws as the icon leaves can't be hidden.
+  it back. The alert volume is turned down to zero for about 2 seconds around the drop,
+  so the poof isn't heard, then put back; other sound keeps playing.
 - Adds itself to Login Items so it runs after a restart.
 
 ## Build and install

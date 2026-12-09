@@ -140,12 +140,12 @@ final class Sweeper: NSObject, NSApplicationDelegate {
 
     /// ⌘ down, press on the icon, drag it well below the menu bar, let go, ⌘ up,
     /// then put the pointer back where it was. The pointer is hidden throughout and the
-    /// whole thing takes about a quarter of a second. macOS's own poof as the icon
-    /// leaves the bar can't be hidden.
+    /// whole thing takes about a quarter of a second. The alert volume is turned down
+    /// to zero for about 2 seconds around the drop, so the poof isn't heard, then put back.
     private func commandDrag(from start: CGPoint) async {
         let source = CGEventSource(stateID: .hidSystemState)
         let original = CGEvent(source: nil)?.location ?? start
-        let end = CGPoint(x: start.x, y: start.y + 160)
+        let end = CGPoint(x: start.x, y: start.y + 80)
         let cmd = CGEventFlags.maskCommand
 
         func mouse(_ type: CGEventType, _ point: CGPoint) {
@@ -161,6 +161,9 @@ final class Sweeper: NSObject, NSApplicationDelegate {
         }
         func pause(_ ms: UInt64) async { try? await Task.sleep(nanoseconds: ms * 1_000_000) }
 
+        // Turn the alert volume down for the moment of the drop. Music keeps playing.
+        let savedAlert = Self.alertVolume()
+        if let v = savedAlert, v > 0 { Self.setAlertVolume(0); await pause(150) }
         let hidden = Self.hideCursor(true)
         commandKey(down: true)
         mouse(.mouseMoved, start)
@@ -179,6 +182,24 @@ final class Sweeper: NSObject, NSApplicationDelegate {
         CGWarpMouseCursorPosition(original)
         CGAssociateMouseAndMouseCursorPosition(1)
         if hidden { _ = Self.hideCursor(false) }
+        if let v = savedAlert, v > 0 {
+            await pause(2000)   // the poof sound plays just after the icon is let go
+            Self.setAlertVolume(v)
+        }
+    }
+
+    /// The alert volume (0 to 100), the slider that the poof and other alert sounds
+    /// follow. Changing it takes effect at once and leaves music and other sound alone.
+    private static func alertVolume() -> Int? {
+        var err: NSDictionary?
+        let r = NSAppleScript(source: "alert volume of (get volume settings)")?.executeAndReturnError(&err)
+        guard err == nil, let r = r else { return nil }
+        return Int(r.int32Value)
+    }
+
+    private static func setAlertVolume(_ v: Int) {
+        var err: NSDictionary?
+        _ = NSAppleScript(source: "set volume alert volume \(max(0, min(100, v)))")?.executeAndReturnError(&err)
     }
 
     /// Hides or shows the pointer. A background app may only do that after setting the
