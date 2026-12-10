@@ -138,13 +138,15 @@ final class Sweeper: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// ⌘ down, press on the icon, drag it well below the menu bar, let go, ⌘ up,
+    /// ⌘ down, press on the icon, drag it about 80 points down, let go, ⌘ up,
     /// then put the pointer back where it was. The pointer is hidden throughout and the
     /// whole thing takes about a quarter of a second. The alert volume is turned down
     /// to zero for about 2 seconds around the drop, so the poof isn't heard, then put back.
     private func commandDrag(from start: CGPoint) async {
         let source = CGEventSource(stateID: .hidSystemState)
         let original = CGEvent(source: nil)?.location ?? start
+        // Drop about 80 points below the icon: well clear of the menu bar, so macOS
+        // reliably removes it, without dragging far into the desktop.
         let end = CGPoint(x: start.x, y: start.y + 80)
         let cmd = CGEventFlags.maskCommand
 
@@ -186,6 +188,14 @@ final class Sweeper: NSObject, NSApplicationDelegate {
             await pause(2000)   // the poof sound plays just after the icon is let go
             Self.setAlertVolume(v)
         }
+    }
+
+    /// Height of the menu bar on the main screen, in points from the top. Falls back to
+    /// 40 if it can't be measured (for example when the menu bar hides itself).
+    private static func menuBarHeight() -> CGFloat {
+        guard let screen = NSScreen.screens.first else { return 40 }
+        let h = screen.frame.maxY - screen.visibleFrame.maxY
+        return h >= 20 && h <= 60 ? h : 40
     }
 
     /// The alert volume (0 to 100), the slider that the poof and other alert sounds
